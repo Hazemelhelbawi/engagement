@@ -5,7 +5,6 @@ export const eventConfig = {
   },
   eventType: "Engagement Celebration",
   occasion: "Engagement Party",
-  arabicLabel: "خطوبة",
   dateIso: "2027-01-31",
   /** Surprise venue — shared with guests before the day. */
   locationNote: "It's a surprise, we will share it with you before the day",
@@ -14,7 +13,7 @@ export const eventConfig = {
   musicSrc: "/audio/Coldplay%20-%20Yellow.mp3",
   musicVolume: 0.34,
   invitationArtSrc: "/images/main.jpeg",
-  timeLabel: "8:30 PM",
+  timeLabel: "",
   coverMessage: [
     "You are invited",
     "to celebrate a love",

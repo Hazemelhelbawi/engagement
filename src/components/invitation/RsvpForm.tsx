@@ -52,7 +52,7 @@ export function RsvpForm({ dateFull }: { dateFull: string }) {
     setError("");
 
     if (partySize === null) {
-      setError("اختر فرد واحد أو فردين.");
+      setError("Please choose one guest or two.");
       return;
     }
 
@@ -119,7 +119,7 @@ export function RsvpForm({ dateFull }: { dateFull: string }) {
             ) : null}
           </>
         ) : (
-          <p className="success-guest">{saved.totalAttendees === 1 ? "فرد واحد" : "فردين"}</p>
+          <p className="success-guest">{saved.totalAttendees === 1 ? "One guest" : "Two guests"}</p>
         )}
         <p className="success-count">
           {saved.totalAttendees} {saved.totalAttendees === 1 ? "person" : "people"} from this reply
@@ -138,7 +138,7 @@ export function RsvpForm({ dateFull }: { dateFull: string }) {
   return (
     <form className="rsvp-form" onSubmit={onSubmit} noValidate>
       <div className="field">
-        <label htmlFor="primary-name">الاسم / Full name</label>
+        <label htmlFor="primary-name">Full name</label>
         <input
           id="primary-name"
           name="primaryName"
@@ -152,7 +152,7 @@ export function RsvpForm({ dateFull }: { dateFull: string }) {
       </div>
 
       <div className="field">
-        <label htmlFor="primary-whatsapp">رقم الواتساب / WhatsApp number</label>
+        <label htmlFor="primary-whatsapp">WhatsApp number</label>
         <input
           id="primary-whatsapp"
           name="primaryWhatsapp"
@@ -170,7 +170,7 @@ export function RsvpForm({ dateFull }: { dateFull: string }) {
       </div>
 
       <fieldset className="plus-one">
-        <legend>فرد واحد أو فردين؟</legend>
+        <legend>How many guests?</legend>
         <div className="choices">
           <label className={partySize === "1" ? "choice is-selected" : "choice"}>
             <input
@@ -180,7 +180,7 @@ export function RsvpForm({ dateFull }: { dateFull: string }) {
               checked={partySize === "1"}
               onChange={() => setPartySize("1")}
             />
-            فرد واحد
+            One guest
           </label>
           <label className={partySize === "2" ? "choice is-selected" : "choice"}>
             <input
@@ -190,7 +190,7 @@ export function RsvpForm({ dateFull }: { dateFull: string }) {
               checked={partySize === "2"}
               onChange={() => setPartySize("2")}
             />
-            فردين
+            Two guests
           </label>
         </div>
       </fieldset>
@@ -199,7 +199,7 @@ export function RsvpForm({ dateFull }: { dateFull: string }) {
         <div className="guest-fields">
           <p className="field-hint plus-one-note">Second guest — name and WhatsApp are required.</p>
           <div className="field guest-field">
-            <label htmlFor="guest-name">الاسم / Full name (guest)</label>
+            <label htmlFor="guest-name">Full name (guest)</label>
             <input
               id="guest-name"
               name="guestName"
@@ -212,7 +212,7 @@ export function RsvpForm({ dateFull }: { dateFull: string }) {
             />
           </div>
           <div className="field guest-field">
-            <label htmlFor="guest-whatsapp">رقم الواتساب / WhatsApp (guest)</label>
+            <label htmlFor="guest-whatsapp">WhatsApp (guest)</label>
             <input
               id="guest-whatsapp"
               name="guestWhatsapp"

@@ -198,3 +198,71 @@ export function PetalField() {
     </div>
   );
 }
+
+export function SparkRule({ className = "" }: SprayProps) {
+  return (
+    <div className={`spark-rule${className ? ` ${className}` : ""}`} aria-hidden="true">
+      <span />
+      <svg viewBox="0 0 56 24" fill="none">
+        <path d="M28 2v6M28 16v6M18 12h6M32 12h6" stroke="#CCCCFF" strokeWidth="1.2" strokeLinecap="round" />
+        <path
+          d="M28 10l1.8 3.6 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6L28 10z"
+          fill="#FFF0F5"
+          stroke="#CCCCFF"
+          strokeWidth="0.8"
+        />
+      </svg>
+      <span />
+    </div>
+  );
+}
+
+export function LilacSeal() {
+  return (
+    <svg viewBox="0 0 120 120" aria-hidden="true">
+      <defs>
+        <radialGradient id="lilac-wax" cx="38%" cy="32%" r="68%">
+          <stop offset="0%" stopColor="#ffffff" />
+          <stop offset="45%" stopColor="#FFF0F5" />
+          <stop offset="100%" stopColor="#CCCCFF" />
+        </radialGradient>
+      </defs>
+      <circle cx="60" cy="60" r="54" fill="url(#lilac-wax)" />
+      <circle cx="60" cy="60" r="46" fill="none" stroke="#CCCCFF" strokeWidth="2" />
+      <circle cx="60" cy="60" r="34" fill="#FFF0F5" />
+      <path
+        d="M60 36l2.4 7.2h7.6l-6.1 4.5 2.3 7.3-6.2-4.5-6.2 4.5 2.3-7.3-6.1-4.5h7.6L60 36z"
+        fill="#CCCCFF"
+        stroke="#FFF0F5"
+        strokeWidth="1"
+      />
+    </svg>
+  );
+}
+
+const GLOWS = [
+  { left: "8%", top: "18%", size: 140, delay: "0s" },
+  { left: "72%", top: "12%", size: 110, delay: "1.2s" },
+  { left: "22%", top: "62%", size: 90, delay: "0.4s" },
+  { left: "78%", top: "58%", size: 120, delay: "2s" },
+];
+
+export function SoftGlowField() {
+  return (
+    <div className="soft-glow" aria-hidden="true">
+      {GLOWS.map((glow) => (
+        <span
+          key={`${glow.left}-${glow.top}`}
+          className="soft-glow-orb"
+          style={{
+            left: glow.left,
+            top: glow.top,
+            width: glow.size,
+            height: glow.size,
+            animationDelay: glow.delay,
+          }}
+        />
+      ))}
+    </div>
+  );
+}

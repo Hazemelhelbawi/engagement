@@ -1,7 +1,7 @@
 import type { RefObject } from "react";
 import Image from "next/image";
 import { eventConfig } from "@/config/event";
-import { RoseRule } from "@/components/invitation/Botanicals";
+import { SparkRule } from "@/components/invitation/Botanicals";
 import { EventCountdown } from "@/components/invitation/EventCountdown";
 import { RsvpForm } from "@/components/invitation/RsvpForm";
 import { ScrollReveal } from "@/components/invitation/ScrollReveal";
@@ -21,9 +21,6 @@ export function InvitationDocument({
   weekday,
   headingRef,
 }: InvitationDocumentProps) {
-  const time = timeLabel.trim();
-  const mapsUrl = eventConfig.mapsUrl.trim();
-
   return (
     <article className="invitation invitation-scroll">
       <ScrollReveal className="panel message announcement" delayMs={60}>
@@ -64,12 +61,6 @@ export function InvitationDocument({
                 {dateShort}
               </dd>
             </div>
-            {time ? (
-              <div>
-                <dt>Time</dt>
-                <dd>{time}</dd>
-              </div>
-            ) : null}
             <div>
               <dt>Location</dt>
               <dd>{eventConfig.locationNote}</dd>
@@ -80,25 +71,11 @@ export function InvitationDocument({
 
       <ScrollReveal delayMs={50}>
         <EventCountdown
-          timeLabel={time}
+          timeLabel={timeLabel}
           dateFull={dateFull}
           dateShort={dateShort}
           weekday={weekday}
         />
-      </ScrollReveal>
-
-      <ScrollReveal className="panel location" delayMs={40}>
-        <section aria-labelledby="place-heading">
-          <h2 id="place-heading" className="eyebrow">
-            Location
-          </h2>
-          <p className="venue-name">{eventConfig.locationNote}</p>
-          {mapsUrl ? (
-            <a className="ghost-button" href={mapsUrl} target="_blank" rel="noopener noreferrer">
-              Get Directions
-            </a>
-          ) : null}
-        </section>
       </ScrollReveal>
 
       <ScrollReveal className="panel charge">
@@ -111,7 +88,7 @@ export function InvitationDocument({
         <section aria-labelledby="rsvp-heading">
           <h2 id="rsvp-heading">Kindly Reply</h2>
           <p className="rsvp-intro">
-            أرسل لنا اسمك ورقم الواتساب. اختر فرد واحد أو فردين فقط — ولو فردين، بيانات الشخص التاني مطلوبة.
+            Share your name and WhatsApp number. Choose one guest or two — if you select two, both names and numbers are required.
           </p>
           <RsvpForm dateFull={dateFull} />
         </section>
@@ -119,7 +96,7 @@ export function InvitationDocument({
 
       <ScrollReveal className="colophon" delayMs={80}>
         <footer>
-          <RoseRule />
+          <SparkRule />
           <p className="closing-line">{eventConfig.closing.line}</p>
           <p className="closing-signoff">{eventConfig.closing.signoff}</p>
           <p className="closing-name">{eventConfig.closing.name}</p>

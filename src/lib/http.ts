@@ -28,6 +28,7 @@ const PUBLIC_ERRORS = new Set([
   "timeout",
   "not_configured",
   "unreachable",
+  "script_not_public",
   "unauthorized",
   "sheet_headers_invalid",
   "not_found",
@@ -62,6 +63,7 @@ export function statusForError(code: string) {
       return 400;
     case "not_configured":
     case "unreachable":
+    case "script_not_public":
     case "timeout":
     case "sheet_headers_invalid":
       return 503;

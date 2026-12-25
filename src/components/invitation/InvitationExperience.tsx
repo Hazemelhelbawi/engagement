@@ -47,7 +47,7 @@ export function InvitationExperience({ timeLabel, dateFull, dateShort, weekday }
   const showCover = phase !== "open";
 
   return (
-    <main className={`invitation-frame${showDocument ? " has-document" : ""}`}>
+    <main className={`invitation-frame theme-mg${showDocument ? " has-document" : ""}`}>
       <InvitationMusicToggle showControl={phase === "open" && musicPlaying} audioRef={audioRef} />
       {showDocument ? (
         <div

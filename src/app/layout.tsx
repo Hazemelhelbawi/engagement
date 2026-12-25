@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Italiana, Jost, Parisienne } from "next/font/google";
+import { Cormorant_Garamond, DM_Sans, Ms_Madi } from "next/font/google";
 import { eventConfig, formatEventDate } from "@/config/event";
 import "./globals.css";
 
@@ -19,21 +19,21 @@ const coupleLabel = `${eventConfig.couple.first} & ${eventConfig.couple.second}`
 const ogImageAlt = `${coupleLabel} — ${eventConfig.eventType}`;
 const { full: dateFull } = formatEventDate();
 
-const display = Italiana({
+const display = Cormorant_Garamond({
   subsets: ["latin"],
-  weight: "400",
+  weight: ["400", "500", "600"],
   variable: "--font-display",
   display: "swap",
 });
 
-const body = Jost({
+const body = DM_Sans({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
+  weight: ["400", "500", "600"],
   variable: "--font-body",
   display: "swap",
 });
 
-const script = Parisienne({
+const script = Ms_Madi({
   subsets: ["latin"],
   weight: "400",
   variable: "--font-script",

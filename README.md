@@ -60,7 +60,7 @@ The site never receives this ID. Only the Apps Script project bound to that shee
    node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
    ```
 
-   Optional before `setup`: set `SPREADSHEET_ID` to `1qMk26nzDb2L6K1slDIKoUokl0ryupxudxVxvryWhCvM` if you run `setup` without the spreadsheet open. When the script is bound to the sheet (normal case), `setup` writes this ID for you.
+   Optional before `setup`: set `SPREADSHEET_ID` to your sheet ID from the spreadsheet URL if you run `setup` without the spreadsheet open. When the script is bound to the sheet (normal case), `setup` writes this ID for you.
 
 5. Save (**Ctrl+S**). In the toolbar function dropdown, choose **`setup`**, click **Run**, and approve spreadsheet permissions.
 6. Return to the spreadsheet. You should see **RSVP Submissions** and **Instagram Accounts** with header rows. `_ledger` is created and hidden. `setup` only adds sheets/headers that are missing — it does **not** delete existing RSVP rows. An empty default **Sheet1** is removed when safe.
@@ -86,7 +86,7 @@ This is a Google Drive / account / browser issue, not the invitation website. Us
    | Property | Value |
    | --- | --- |
    | `SHARED_SECRET` | Same long random string you will use as `APPS_SCRIPT_SECRET` on Vercel / `.env.local` |
-   | `SPREADSHEET_ID` | `1qMk26nzDb2L6K1slDIKoUokl0ryupxudxVxvryWhCvM` |
+   | `SPREADSHEET_ID` | Your spreadsheet ID (from the sheet URL) |
 
 4. In the function dropdown, choose **`setup`** → **Run**. Approve access to Google Sheets when asked. This creates **RSVP Submissions**, **Instagram Accounts**, and hidden **`_ledger`** on that spreadsheet only (no existing RSVP rows are deleted).
 5. Continue with **§3 Deploy the web app** below from this same Apps Script project.
@@ -98,7 +98,7 @@ You do **not** need the script “bound” inside the sheet menu for production:
 1. In Apps Script: **Deploy → New deployment**.
 2. Click the gear next to “Select type” → **Web app**.
 3. **Execute as:** **Me** (the spreadsheet owner).
-4. **Who has access:** **Anyone**.
+4. **Who has access:** **Anyone** (not “Anyone with a Google Account” — Vercel needs anonymous POST).
 5. **Deploy** → authorize if prompted → copy the **Web app URL** (ends in `/exec`). Put this in `APPS_SCRIPT_URL`.
 
 The URL is public, but requests without the matching secret are rejected. The spreadsheet stays private because the script runs as you.

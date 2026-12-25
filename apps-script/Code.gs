@@ -136,6 +136,27 @@ function dispatch_(body) {
   fail_("invalid_body");
 }
 
+/**
+ * Run once from the editor after deploying the web app.
+ * Logs the deployment URL and whether POST/list responds (owner context).
+ */
+function deploymentSelfTest() {
+  var url = ScriptApp.getService().getUrl();
+  if (!url) throw new Error("Deploy as web app first (Deploy → New deployment).");
+  Logger.log("Web app URL: " + url);
+  var secret = PropertiesService.getScriptProperties().getProperty("SHARED_SECRET");
+  if (!secret) throw new Error("Set SHARED_SECRET first.");
+  var resp = UrlFetchApp.fetch(url, {
+    method: "post",
+    contentType: "application/json",
+    payload: JSON.stringify({ action: "list", secret: secret }),
+    followRedirects: true,
+    muteHttpExceptions: true,
+  });
+  Logger.log("POST HTTP " + resp.getResponseCode());
+  Logger.log(resp.getContentText().substring(0, 500));
+}
+
 function setup() {
   var props = PropertiesService.getScriptProperties();
   var ss = SpreadsheetApp.getActive();

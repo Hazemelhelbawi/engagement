@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useCallback, useEffect, useRef } from "react";
 import { eventConfig } from "@/config/event";
-import { PearlSeal, PetalField, RoseSpray } from "@/components/invitation/Botanicals";
+import { LilacSeal, SparkRule, SoftGlowField } from "@/components/invitation/Botanicals";
 
 type OpeningCoverProps = {
   opening: boolean;
@@ -34,7 +34,7 @@ export function OpeningCover({ opening, onOpen, onOpened }: OpeningCoverProps) {
   }
 
   return (
-    <section className={`cover${opening ? " is-opening" : ""}`} aria-label="Invitation cover">
+    <section className={`cover cover--card${opening ? " is-opening" : ""}`} aria-label="Invitation cover">
       <div className="stage">
         <div className="lining" aria-hidden="true" />
 
@@ -50,21 +50,17 @@ export function OpeningCover({ opening, onOpen, onOpened }: OpeningCoverProps) {
           </div>
         ) : null}
 
-        <div className="flaps" aria-hidden="true">
+        <div className="flaps flaps--card" aria-hidden="true">
           <div className="flap flap-bottom" />
           <div className="flap flap-left" />
           <div className="flap flap-right" />
           <div className="flap flap-top" />
-          <svg className="seams" viewBox="0 0 100 100" preserveAspectRatio="none">
-            <path d="M0 0 L100 100 M100 0 L0 100" vectorEffect="non-scaling-stroke" />
-          </svg>
         </div>
 
-        <RoseSpray className="spray spray-left" />
-        <RoseSpray className="spray spray-right" />
-        <PetalField />
+        <SoftGlowField />
 
         <header className="cover-intro">
+          <SparkRule className="cover-spark-rule" />
           <p className="cover-salutation">{eventConfig.coverMessage[0]}</p>
           <p className="cover-quote">
             <span className="cover-quote-lead">{eventConfig.coverMessage[1]}</span>
@@ -80,15 +76,15 @@ export function OpeningCover({ opening, onOpen, onOpened }: OpeningCoverProps) {
           </p>
         </div>
 
-        <button type="button" className="seal" onClick={handleOpen} disabled={opening} aria-label="Open invitation">
-          <PearlSeal />
+        <button type="button" className="seal seal--lilac" onClick={handleOpen} disabled={opening} aria-label="Open invitation">
+          <LilacSeal />
         </button>
 
         <div className="cover-lower">
           <div className="cover-action">
             <button type="button" className="open-invitation" onClick={handleOpen} disabled={opening}>
               <span className="open-main">{opening ? "Opening" : "Open Invitation"}</span>
-              <span className="open-sub">{opening ? "Lifting the Flap" : "Tap to Lift the Flap"}</span>
+              <span className="open-sub">{opening ? "Unfolding" : "Tap the seal to open"}</span>
             </button>
           </div>
         </div>

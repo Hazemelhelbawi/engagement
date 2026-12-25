@@ -25,12 +25,11 @@ function countdownAria(parts: CountdownParts) {
   if (parts.phase === "started") {
     return "The celebration has begun";
   }
-  return `${parts.days} ${unitLabel(parts.days, "day", "days")}, ${parts.hours} ${unitLabel(parts.hours, "hour", "hours")}, ${parts.minutes} ${unitLabel(parts.minutes, "minute", "minutes")} until we celebrate`;
+  return `${parts.days} ${unitLabel(parts.days, "day", "days")} until we celebrate`;
 }
 
 export function EventCountdown({ timeLabel, dateFull, dateShort, weekday }: EventCountdownProps) {
   const [parts, setParts] = useState<CountdownParts | null>(null);
-  const time = timeLabel.trim();
 
   const calendarUrl = useMemo(
     () =>
@@ -60,24 +59,17 @@ export function EventCountdown({ timeLabel, dateFull, dateShort, weekday }: Even
   const segments =
     parts?.phase === "started"
       ? null
-      : [
-          { value: parts?.days ?? 0, unit: unitLabel(parts?.days ?? 0, "day", "days") },
-          { value: parts?.hours ?? 0, unit: unitLabel(parts?.hours ?? 0, "hr", "hrs") },
-          { value: parts?.minutes ?? 0, unit: unitLabel(parts?.minutes ?? 0, "min", "mins") },
-        ];
+      : [{ value: parts?.days ?? 0, unit: unitLabel(parts?.days ?? 0, "day", "days") }];
 
   return (
     <section className="panel countdown" aria-labelledby="countdown-heading">
       <h2 id="countdown-heading" className="eyebrow">
         Save the date
       </h2>
-      {dateShort || time ? (
+      {dateShort ? (
         <p className="countdown-when">
           {weekday ? <span className="weekday">{weekday}</span> : null}
-          <span>
-            {dateShort}
-            {time ? ` · ${time}` : ""}
-          </span>
+          <span>{dateShort}</span>
         </p>
       ) : null}
       {parts ? (

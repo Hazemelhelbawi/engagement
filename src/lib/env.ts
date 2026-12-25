@@ -1,6 +1,9 @@
+import { parseServiceAccountJson, type ServiceAccountCredentials } from "./google-service-account";
+
 const ALLOWED_SCRIPT_HOSTS = new Set(["script.google.com", "script.googleusercontent.com"]);
 
 let sheetsConfigLogged = false;
+let googleSheetsConfigLogged = false;
 let adminConfigLogged = false;
 
 function nonEmpty(name: string, value: string | undefined) {
@@ -73,4 +76,27 @@ export function getAdminEnv(): AdminEnv | null {
 
 export function getOptionalEventTime() {
   return process.env.EVENT_TIME?.trim() || "";
+}
+
+export type GoogleSheetsEnv = {
+  spreadsheetId: string;
+  credentials: ServiceAccountCredentials;
+};
+
+/** Direct Sheets API (bypasses Apps Script web app POST). */
+export function getGoogleSheetsEnv(): GoogleSheetsEnv | null {
+  const spreadsheetId = process.env.GOOGLE_SHEETS_SPREADSHEET_ID?.trim();
+  const json = process.env.GOOGLE_SERVICE_ACCOUNT_JSON?.trim();
+  if (!spreadsheetId || !json) return null;
+
+  const credentials = parseServiceAccountJson(json);
+  if (!credentials) {
+    if (!googleSheetsConfigLogged) {
+      googleSheetsConfigLogged = true;
+      console.error("[env] GOOGLE_SERVICE_ACCOUNT_JSON is not valid JSON for a service account key.");
+    }
+    return null;
+  }
+
+  return { spreadsheetId, credentials };
 }

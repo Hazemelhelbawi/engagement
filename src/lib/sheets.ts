@@ -1,4 +1,4 @@
-import { getAppsScriptEnv } from "./env";
+import { getAppsScriptEnv, getGoogleSheetsEnv } from "./env";
 import { normalizePersonName } from "./person-name";
 import { normalizeWhatsapp, whatsappChatUrl } from "./whatsapp";
 import type { ContactAccountRecord, GuestBook, RsvpInput, RsvpRecord } from "../types/rsvp";
@@ -186,10 +186,13 @@ export async function postToAppsScript(payload: Record<string, unknown>, fetchIm
       signal: controller.signal,
     });
 
-    if (response.status >= 300 && response.status < 400) {
+    for (let hop = 0; hop < 8 && response.status >= 300 && response.status < 400; hop += 1) {
       const location = response.headers.get("location");
       if (!location) throw new SheetsError("unreachable");
       const next = new URL(location, endpoint);
+      if (next.hostname === "accounts.google.com") {
+        throw new SheetsError("script_not_public");
+      }
       if (next.protocol !== "https:" || !ALLOWED_SCRIPT_HOSTS.has(next.hostname)) {
         throw new SheetsError("unreachable");
       }
@@ -199,6 +202,10 @@ export async function postToAppsScript(payload: Record<string, unknown>, fetchIm
         cache: "no-store",
         signal: controller.signal,
       });
+    }
+
+    if (response.status === 401) {
+      throw new SheetsError("script_not_public");
     }
 
     if (!response || response.status < 200 || response.status >= 300) {
@@ -248,11 +255,41 @@ async function sendSubmission(input: RsvpInput & { idempotencyKey: string }, fet
   });
 }
 
+async function withSheetsFallback<T>(
+  appsScript: () => Promise<T>,
+  googleSheets: () => Promise<T>,
+): Promise<T> {
+  if (getAppsScriptEnv()) {
+    try {
+      return await appsScript();
+    } catch (error) {
+      const code = error instanceof SheetsError ? error.code : "";
+      if (
+        getGoogleSheetsEnv() &&
+        (code === "script_not_public" || code === "unreachable" || code === "timeout")
+      ) {
+        return googleSheets();
+      }
+      throw error;
+    }
+  }
+  if (getGoogleSheetsEnv()) {
+    return googleSheets();
+  }
+  throw new SheetsError("not_configured");
+}
+
 export function submitRsvp(input: RsvpInput & { idempotencyKey: string }, fetchImpl: FetchLike = fetch) {
   const existing = inflight.get(input.idempotencyKey);
   if (existing) return existing;
 
-  const promise = sendSubmission(input, fetchImpl).finally(() => {
+  const promise = withSheetsFallback(
+    () => sendSubmission(input, fetchImpl),
+    async () => {
+      const mod = await import("./sheets-google-api");
+      return mod.googleSheetsSubmit(input, fetchImpl);
+    },
+  ).finally(() => {
     inflight.delete(input.idempotencyKey);
   });
   inflight.set(input.idempotencyKey, promise);
@@ -260,8 +297,16 @@ export function submitRsvp(input: RsvpInput & { idempotencyKey: string }, fetchI
 }
 
 export async function listGuestBook(fetchImpl: FetchLike = fetch) {
-  const data = await postToAppsScript({ action: "list" }, fetchImpl);
-  return parseGuestBook(data);
+  return withSheetsFallback(
+    async () => {
+      const data = await postToAppsScript({ action: "list" }, fetchImpl);
+      return parseGuestBook(data);
+    },
+    async () => {
+      const mod = await import("./sheets-google-api");
+      return mod.googleSheetsList(fetchImpl);
+    },
+  );
 }
 
 export async function deleteRsvp(id: string, fetchImpl: FetchLike = fetch) {
