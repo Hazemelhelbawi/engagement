@@ -9,7 +9,8 @@
  */
 
 var RSVP_SHEET = "RSVP Submissions";
-var ACCOUNT_SHEET = "Instagram Accounts";
+var ACCOUNT_SHEET = "WhatsApp Contacts";
+var ACCOUNT_SHEET_LEGACY = "Instagram Accounts";
 var LEDGER_SHEET = "_ledger";
 var HEADCOUNT_SHEET = "Headcount";
 var RSVP_TOTAL_COLUMN = "I";
@@ -17,6 +18,18 @@ var RSVP_PLUS_COLUMN = "H";
 var TIMEZONE = "Africa/Cairo";
 
 var RSVP_HEADERS = [
+  "ID",
+  "Primary Name",
+  "Primary WhatsApp",
+  "WhatsApp Chat Link",
+  "Additional Guest Name",
+  "Additional Guest WhatsApp",
+  "Additional Guest WhatsApp Link",
+  "Has Plus One",
+  "Total Guests",
+  "Submission Date",
+];
+var RSVP_HEADERS_INSTAGRAM = [
   "ID",
   "Primary Name",
   "Primary Instagram",
@@ -37,6 +50,14 @@ var RSVP_HEADERS_LEGACY = [
   "Submission Date",
 ];
 var ACCOUNT_HEADERS = [
+  "WhatsApp Number",
+  "Full Name",
+  "WhatsApp Chat URL",
+  "Account Type",
+  "Associated Primary WhatsApp",
+  "Submission ID",
+];
+var ACCOUNT_HEADERS_INSTAGRAM = [
   "Instagram Username",
   "Full Name",
   "Profile URL",
@@ -54,7 +75,7 @@ var LEDGER_HEADERS = [
   "Idempotency Key",
   "Submission ID",
   "Status",
-  "Primary Instagram",
+  "Primary WhatsApp",
   "Updated At",
 ];
 
@@ -433,6 +454,10 @@ function ensureAll_(ss) {
 
 function ensureSheet_(spreadsheet, name, headers, hidden) {
   var sheet = spreadsheet.getSheetByName(name);
+  if (!sheet && name === ACCOUNT_SHEET) {
+    sheet = spreadsheet.getSheetByName(ACCOUNT_SHEET_LEGACY);
+    if (sheet) sheet.setName(ACCOUNT_SHEET);
+  }
   if (!sheet) {
     sheet = spreadsheet.insertSheet(name);
     sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
@@ -463,11 +488,29 @@ function ensureSheet_(spreadsheet, name, headers, hidden) {
     migrateRsvpSheet_(sheet);
     return sheet;
   }
+  if (name === RSVP_SHEET && headersMatch_(first, RSVP_HEADERS_INSTAGRAM)) {
+    upgradeHeaderLabels_(sheet, RSVP_HEADERS);
+    return sheet;
+  }
   if (name === ACCOUNT_SHEET && headersMatch_(first, ACCOUNT_HEADERS_LEGACY)) {
     migrateAccountSheet_(sheet);
     return sheet;
   }
+  if (name === ACCOUNT_SHEET && headersMatch_(first, ACCOUNT_HEADERS_INSTAGRAM)) {
+    upgradeHeaderLabels_(sheet, ACCOUNT_HEADERS);
+    return sheet;
+  }
+  if (name === LEDGER_SHEET && clean_(first[3]) === "Primary Instagram") {
+    upgradeHeaderLabels_(sheet, LEDGER_HEADERS);
+    return sheet;
+  }
   fail_("sheet_headers_invalid");
+}
+
+function upgradeHeaderLabels_(sheet, headers) {
+  sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+  sheet.setFrozenRows(1);
+  sheet.getRange(1, 1, 1, headers.length).setFontWeight("bold").setBackground("#3f4c38").setFontColor("#f6f1e7");
 }
 
 function headersMatch_(row, headers) {
@@ -657,10 +700,10 @@ function migrateRsvpSheet_(sheet) {
     newRows.push([
       clean_(row[0]),
       "",
-      primary ? "@" + primary : clean_(row[1]),
+      primary ? "+" + primary : clean_(row[1]),
       primary ? whatsappUrl_(primary) : "",
       "",
-      guest ? "@" + guest : guestRaw,
+      guest ? "+" + guest : guestRaw,
       guest ? whatsappUrl_(guest) : "",
       clean_(row[3]),
       clean_(row[4]),
@@ -681,7 +724,7 @@ function migrateAccountSheet_(sheet) {
     var row = values[i];
     var username = normalizeWhatsapp_(row[0]);
     newRows.push([
-      username ? "@" + username : clean_(row[0]),
+      username ? "+" + username : clean_(row[0]),
       "",
       username ? whatsappUrl_(username) : "",
       clean_(row[1]),
