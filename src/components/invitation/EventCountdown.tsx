@@ -38,7 +38,7 @@ export function EventCountdown({ timeLabel, dateFull, dateShort, weekday }: Even
         title: defaultCalendarTitle(),
         dateIso: eventConfig.dateIso,
         timeLabel,
-        venue: eventConfig.venue,
+        venue: eventConfig.locationNote,
         mapsUrl: eventConfig.mapsUrl,
         dateFull,
       }),

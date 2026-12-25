@@ -1,7 +1,7 @@
 import { getAppsScriptEnv } from "./env";
-import { instagramProfileUrl, normalizeInstagram } from "./instagram";
 import { normalizePersonName } from "./person-name";
-import type { GuestBook, InstagramAccountRecord, RsvpInput, RsvpRecord } from "../types/rsvp";
+import { normalizeWhatsapp, whatsappChatUrl } from "./whatsapp";
+import type { ContactAccountRecord, GuestBook, RsvpInput, RsvpRecord } from "../types/rsvp";
 
 const ALLOWED_SCRIPT_HOSTS = new Set(["script.google.com", "script.googleusercontent.com"]);
 
@@ -36,11 +36,15 @@ type SubmissionFallbacks = {
   guestName?: string | null;
 };
 
+function contactFromRow(row: Record<string, unknown>, primaryKey: string, legacyKey: string) {
+  return normalizeWhatsapp(row[primaryKey] ?? row[legacyKey]);
+}
+
 export function parseSubmission(input: unknown, fallbacks?: SubmissionFallbacks): RsvpRecord {
   if (!input || typeof input !== "object") throw new SheetsError("server_error");
   const row = input as Record<string, unknown>;
   const id = stringValue(row.id);
-  const primary = normalizeInstagram(row.primaryInstagram);
+  const primary = contactFromRow(row, "primaryWhatsapp", "primaryInstagram");
   if (!id || !primary) throw new SheetsError("server_error");
 
   let primaryName = normalizePersonName(row.primaryName) ?? stringValue(row.primaryName);
@@ -50,7 +54,7 @@ export function parseSubmission(input: unknown, fallbacks?: SubmissionFallbacks)
   if (!primaryName) throw new SheetsError("server_error");
 
   const hasPlusOne = row.hasPlusOne === true;
-  const guest = hasPlusOne ? normalizeInstagram(row.guestInstagram) : null;
+  const guest = hasPlusOne ? contactFromRow(row, "guestWhatsapp", "guestInstagram") : null;
 
   let guestName = hasPlusOne ? normalizePersonName(row.guestName) ?? stringValue(row.guestName) : null;
   if (hasPlusOne && !guestName && fallbacks?.guestName) {
@@ -60,19 +64,20 @@ export function parseSubmission(input: unknown, fallbacks?: SubmissionFallbacks)
 
   const totalAttendees = hasPlusOne ? 2 : 1;
 
-  const primaryInstagramUrl = stringValue(row.primaryInstagramUrl) || instagramProfileUrl(primary);
-  const guestInstagramUrl = guest
-    ? stringValue(row.guestInstagramUrl) || instagramProfileUrl(guest)
+  const primaryWhatsappUrl =
+    stringValue(row.primaryWhatsappUrl) || stringValue(row.primaryInstagramUrl) || whatsappChatUrl(primary);
+  const guestWhatsappUrl = guest
+    ? stringValue(row.guestWhatsappUrl) || stringValue(row.guestInstagramUrl) || whatsappChatUrl(guest)
     : null;
 
   return {
     id,
     primaryName,
-    primaryInstagram: primary,
-    primaryInstagramUrl,
+    primaryWhatsapp: primary,
+    primaryWhatsappUrl,
     guestName,
-    guestInstagram: guest,
-    guestInstagramUrl,
+    guestWhatsapp: guest,
+    guestWhatsappUrl,
     hasPlusOne,
     totalAttendees,
     submittedAt: stringValue(row.submittedAt),
@@ -100,54 +105,55 @@ function parseListedRsvp(input: unknown): RsvpRecord | null {
   if (!input || typeof input !== "object") return null;
   const row = input as Record<string, unknown>;
   const id = stringValue(row.id);
-  const primary = normalizeInstagram(row.primaryInstagram);
+  const primary = contactFromRow(row, "primaryWhatsapp", "primaryInstagram");
   if (!id || !primary) return null;
 
   const primaryName = normalizePersonName(row.primaryName) ?? stringValue(row.primaryName);
   const hasPlusOne = row.hasPlusOne === true;
-  const guest = hasPlusOne ? normalizeInstagram(row.guestInstagram) : null;
+  const guest = hasPlusOne ? contactFromRow(row, "guestWhatsapp", "guestInstagram") : null;
   const guestName = hasPlusOne ? normalizePersonName(row.guestName) ?? stringValue(row.guestName) : null;
   const totalValue = hasPlusOne
     ? 2
     : typeof row.totalAttendees === "number"
       ? row.totalAttendees
       : Number(row.totalAttendees);
-  const primaryInstagramUrl = stringValue(row.primaryInstagramUrl) || instagramProfileUrl(primary);
-  const guestInstagramUrl = guest
-    ? stringValue(row.guestInstagramUrl) || instagramProfileUrl(guest)
+  const primaryWhatsappUrl =
+    stringValue(row.primaryWhatsappUrl) || stringValue(row.primaryInstagramUrl) || whatsappChatUrl(primary);
+  const guestWhatsappUrl = guest
+    ? stringValue(row.guestWhatsappUrl) || stringValue(row.guestInstagramUrl) || whatsappChatUrl(guest)
     : null;
 
   return {
     id,
     primaryName,
-    primaryInstagram: primary,
-    primaryInstagramUrl,
+    primaryWhatsapp: primary,
+    primaryWhatsappUrl,
     guestName,
-    guestInstagram: guest,
-    guestInstagramUrl,
+    guestWhatsapp: guest,
+    guestWhatsappUrl,
     hasPlusOne,
     totalAttendees: hasPlusOne ? 2 : Number.isFinite(totalValue) && totalValue === 1 ? 1 : 1,
     submittedAt: stringValue(row.submittedAt),
   };
 }
 
-function parseAccount(input: unknown): InstagramAccountRecord | null {
+function parseAccount(input: unknown): ContactAccountRecord | null {
   if (!input || typeof input !== "object") return null;
   const row = input as Record<string, unknown>;
-  const username = normalizeInstagram(row.username);
+  const username = normalizeWhatsapp(row.username);
   const submissionId = stringValue(row.submissionId);
   const accountType = stringValue(row.accountType);
   if (!username || !submissionId || !accountType) return null;
 
   const associated = stringValue(row.associatedPrimary);
   const fullName = stringValue(row.fullName);
-  const profileUrl = stringValue(row.profileUrl) || instagramProfileUrl(username);
+  const profileUrl = stringValue(row.profileUrl) || whatsappChatUrl(username) || "";
   return {
     username,
     fullName,
     profileUrl,
     accountType,
-    associatedPrimary: associated ? normalizeInstagram(associated) : null,
+    associatedPrimary: associated ? normalizeWhatsapp(associated) : null,
     submissionId,
   };
 }
@@ -229,10 +235,10 @@ async function sendSubmission(input: RsvpInput & { idempotencyKey: string }, fet
       action: "submit",
       idempotencyKey: input.idempotencyKey,
       primaryName: input.primaryName,
-      primaryInstagram: input.primaryInstagram,
+      primaryInstagram: input.primaryWhatsapp,
       hasPlusOne: input.hasPlusOne,
       guestName: input.guestName,
-      guestInstagram: input.guestInstagram,
+      guestInstagram: input.guestWhatsapp,
     },
     fetchImpl,
   );

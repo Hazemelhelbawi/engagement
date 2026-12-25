@@ -1,50 +1,36 @@
 export const eventConfig = {
   couple: {
-    first: "Ahmed",
-    second: "Manel",
+    first: "Moustafa",
+    second: "Ghada",
   },
   eventType: "Engagement Celebration",
   occasion: "Engagement Party",
   arabicLabel: "خطوبة",
-  dateIso: "2027-02-04",
-  venue: "Pipe & Vibe",
-  mapsUrl: "https://maps.app.goo.gl/zQ55TxpuFWjhrrFR6?g_st=ic",
-  minimumChargeLabel: "Minimum Charge: 700 EGP per person",
-  /**
-   * Looping track after Open Invitation. File in public/audio/.
-   * URL-encoded path for spaces in the filename.
-   */
-  musicSrc:
-    "/audio/Duomo%20Wildest%20Dreams%20Taylor%20Swift%20Cover%20Official%20Music%20from%20Netflix%20s%20Bridgerton%20Soundtrack.mp3",
+  dateIso: "2027-01-31",
+  /** Surprise venue — shared with guests before the day. */
+  locationNote: "It's a surprise, we will share it with you before the day",
+  mapsUrl: "" as string,
+  setMenuLabel: "Set Menu: 200 AED per person",
+  musicSrc: "/audio/Coldplay%20-%20Yellow.mp3",
   musicVolume: 0.34,
-  /** Couple photo shown when the flap opens and on the invitation. */
   invitationArtSrc: "/images/main.jpeg",
-  /** Opening cover video. Plays when a guest taps anywhere on the cover. */
-  coverVideoSrc: "/video/cover-open.mp4?v=5",
-  coverPosterSrc: "/video/cover-open.jpg?v=5",
-  /** Lady Whistledown mark shown at the top of the opened invitation. */
-  societyPapersSrc: "/images/lady_whistl.png",
-  /**
-   * Display and calendar time for the celebration.
-   * An optional EVENT_TIME environment variable overrides it at runtime.
-   */
   timeLabel: "8:30 PM",
   coverMessage: [
-    "Dearest Gentle Reader,",
-    "It appears that a most extraordinary love story",
-    "has found its happy beginning.",
+    "You are invited",
+    "to celebrate a love",
+    "written in golden light.",
   ],
   announcement: {
-    lead: "It is with the greatest pleasure that we announce the engagement of",
+    lead: "With joy, we invite you to celebrate the engagement of",
     body: [
-      "Two hearts, one beautiful story, and a love destined to be written in the stars.",
-      "You are cordially invited to celebrate the beginning of their happily ever after.",
+      "Join us for an evening of love, laughter, and new beginnings.",
+      "Your presence would mean the world to us.",
     ],
   },
   closing: {
-    line: "a love story worthy of the season is about to unfold...",
-    signoff: "Yours Truly",
-    name: "Lady Whistledown",
+    line: "We cannot wait to celebrate with you.",
+    signoff: "With love,",
+    name: "Moustafa & Ghada",
   },
 } as const;
 

@@ -1,14 +1,15 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { eventConfig } from "@/config/event";
-import { formatDisplayName, formatHandle } from "@/lib/instagram";
+import { eventConfig, formatEventDate } from "@/config/event";
+import { formatDisplayName } from "@/lib/instagram";
 import { deskMessageFor } from "@/lib/messages";
-import type { GuestStats, InstagramAccountRecord, RsvpRecord } from "@/types/rsvp";
+import { formatWhatsappDisplay } from "@/lib/whatsapp";
+import type { ContactAccountRecord, GuestStats, RsvpRecord } from "@/types/rsvp";
 
 type DeskData = {
   rsvps: RsvpRecord[];
-  accounts: InstagramAccountRecord[];
+  accounts: ContactAccountRecord[];
   stats: GuestStats;
   synced: boolean;
 };
@@ -89,7 +90,7 @@ export function Dashboard() {
       if (filter === "alone" && row.hasPlusOne) return false;
       if (filter === "guest" && !row.hasPlusOne) return false;
       return matchesQuery(
-        [row.primaryName, row.primaryInstagram, row.guestName, row.guestInstagram, row.id],
+        [row.primaryName, row.primaryWhatsapp, row.guestName, row.guestWhatsapp, row.id],
         query,
       );
     });
@@ -139,7 +140,7 @@ export function Dashboard() {
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = kind === "rsvps" ? "rsvp-submissions.csv" : "instagram-accounts.csv";
+      link.download = kind === "rsvps" ? "rsvp-submissions.csv" : "whatsapp-contacts.csv";
       link.click();
       URL.revokeObjectURL(url);
     } catch {
@@ -186,7 +187,9 @@ export function Dashboard() {
           <h1>
             {eventConfig.couple.first} & {eventConfig.couple.second}
           </h1>
-          <p className="desk-subtitle">Engagement celebration · February 4, 2027 · {eventConfig.venue}</p>
+          <p className="desk-subtitle">
+            {eventConfig.eventType} · {formatEventDate().short}
+          </p>
         </div>
         <div className="desk-actions">
           <button type="button" className="text-button" onClick={() => setReloadKey((value) => value + 1)} disabled={status === "loading"}>
@@ -266,7 +269,7 @@ export function Dashboard() {
                 RSVP submissions
               </button>
               <button type="button" role="tab" aria-selected={view === "accounts"} className={view === "accounts" ? "is-selected" : ""} onClick={() => setView("accounts")}>
-                Instagram accounts
+                WhatsApp contacts
               </button>
             </div>
             <label className="toolbar-field">
@@ -275,7 +278,7 @@ export function Dashboard() {
                 type="search"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="@username"
+                placeholder="Name or phone"
                 autoCapitalize="none"
                 autoCorrect="off"
                 spellCheck={false}
@@ -325,23 +328,25 @@ export function Dashboard() {
                         <span className="field-label">Primary guest</span>
                         <strong>{formatDisplayName(row.primaryName)}</strong>
                         <br />
-                        {formatHandle(row.primaryInstagram)}
+                        {formatWhatsappDisplay(row.primaryWhatsapp)}
                         <br />
-                        <a className="ig-link" href={row.primaryInstagramUrl} target="_blank" rel="noopener noreferrer">
-                          Instagram
-                        </a>
+                        {row.primaryWhatsappUrl ? (
+                          <a className="ig-link" href={row.primaryWhatsappUrl} target="_blank" rel="noopener noreferrer">
+                            WhatsApp
+                          </a>
+                        ) : null}
                       </p>
                       <p>
                         <span className="field-label">Additional guest</span>
-                        {row.guestInstagram ? (
+                        {row.guestWhatsapp ? (
                           <>
                             <strong>{formatDisplayName(row.guestName)}</strong>
                             <br />
-                            {formatHandle(row.guestInstagram)}
+                            {formatWhatsappDisplay(row.guestWhatsapp)}
                             <br />
-                            {row.guestInstagramUrl ? (
-                              <a className="ig-link" href={row.guestInstagramUrl} target="_blank" rel="noopener noreferrer">
-                                Instagram
+                            {row.guestWhatsappUrl ? (
+                              <a className="ig-link" href={row.guestWhatsappUrl} target="_blank" rel="noopener noreferrer">
+                                WhatsApp
                               </a>
                             ) : null}
                           </>
@@ -372,10 +377,10 @@ export function Dashboard() {
           ) : (
             <section aria-labelledby="accounts-heading">
               <h2 id="accounts-heading" className="sr-only">
-                Instagram accounts
+                WhatsApp contacts
               </h2>
               {visibleAccounts.length === 0 ? (
-                <p className="empty-state">{data?.accounts.length ? "No accounts match this search." : "No Instagram accounts yet."}</p>
+                <p className="empty-state">{data?.accounts.length ? "No contacts match this search." : "No WhatsApp contacts yet."}</p>
               ) : (
                 <div className="record-list accounts">
                   <div className="record record-head" aria-hidden="true">
@@ -389,10 +394,10 @@ export function Dashboard() {
                         <span className="field-label">Guest</span>
                         <strong>{formatDisplayName(account.fullName)}</strong>
                         <br />
-                        {formatHandle(account.username)}
+                        {formatWhatsappDisplay(account.username)}
                         <br />
                         <a className="ig-link" href={account.profileUrl} target="_blank" rel="noopener noreferrer">
-                          Instagram
+                          WhatsApp
                         </a>
                       </p>
                       <p>
@@ -401,7 +406,7 @@ export function Dashboard() {
                       </p>
                       <p>
                         <span className="field-label">Associated primary</span>
-                        {formatHandle(account.associatedPrimary)}
+                        {formatWhatsappDisplay(account.associatedPrimary)}
                       </p>
                     </article>
                   ))}
@@ -421,7 +426,7 @@ export function Dashboard() {
       >
         <p className="eyebrow">Remove reply</p>
         <h2>
-          Remove {formatDisplayName(pendingDelete?.primaryName)} ({formatHandle(pendingDelete?.primaryInstagram)})?
+          Remove {formatDisplayName(pendingDelete?.primaryName)} ({formatWhatsappDisplay(pendingDelete?.primaryWhatsapp)})?
         </h2>
         <p>
           This removes the invited account and the additional guest, if there is one, from both sheets. They can reply again after reopening the invitation.

@@ -1,9 +1,10 @@
 import { requireAdmin } from "@/lib/admin-session";
 import { toCsv } from "@/lib/csv";
-import { formatDisplayName, formatHandle } from "@/lib/instagram";
+import { formatDisplayName } from "@/lib/instagram";
 import { jsonError, publicError, statusForError } from "@/lib/http";
 import { isSameOrigin } from "@/lib/origin";
 import { listGuestBook, SheetsError } from "@/lib/sheets";
+import { formatWhatsappDisplay } from "@/lib/whatsapp";
 
 export const runtime = "nodejs";
 
@@ -19,7 +20,7 @@ export async function GET(request: Request) {
   try {
     const book = await listGuestBook();
     const csv = view === "rsvps" ? rsvpCsv(book.rsvps) : accountCsv(book.accounts);
-    const filename = view === "rsvps" ? "rsvp-submissions.csv" : "instagram-accounts.csv";
+    const filename = view === "rsvps" ? "rsvp-submissions.csv" : "whatsapp-contacts.csv";
 
     return new Response(csv, {
       status: 200,
@@ -41,23 +42,23 @@ function rsvpCsv(rsvps: Awaited<ReturnType<typeof listGuestBook>>["rsvps"]) {
     [
       "ID",
       "Primary Name",
-      "Primary Instagram",
-      "Primary Instagram Link",
+      "Primary WhatsApp",
+      "Primary WhatsApp Link",
       "Additional Guest Name",
-      "Additional Guest Instagram",
-      "Additional Guest Instagram Link",
-      "Has Plus One",
+      "Additional Guest WhatsApp",
+      "Additional Guest WhatsApp Link",
+      "Two Guests",
       "Total Guests",
       "Submission Date",
     ],
     rsvps.map((row) => [
       row.id,
       formatDisplayName(row.primaryName),
-      formatHandle(row.primaryInstagram),
-      row.primaryInstagramUrl,
+      formatWhatsappDisplay(row.primaryWhatsapp),
+      row.primaryWhatsappUrl ?? "—",
       row.guestName ? formatDisplayName(row.guestName) : "—",
-      row.guestInstagram ? formatHandle(row.guestInstagram) : "—",
-      row.guestInstagramUrl ?? "—",
+      row.guestWhatsapp ? formatWhatsappDisplay(row.guestWhatsapp) : "—",
+      row.guestWhatsappUrl ?? "—",
       row.hasPlusOne ? "Yes" : "No",
       String(row.totalAttendees),
       row.submittedAt,
@@ -67,13 +68,13 @@ function rsvpCsv(rsvps: Awaited<ReturnType<typeof listGuestBook>>["rsvps"]) {
 
 function accountCsv(accounts: Awaited<ReturnType<typeof listGuestBook>>["accounts"]) {
   return toCsv(
-    ["Instagram Username", "Full Name", "Profile URL", "Account Type", "Associated Primary Account", "Submission ID"],
+    ["WhatsApp Number", "Full Name", "Chat URL", "Account Type", "Associated Primary", "Submission ID"],
     accounts.map((row) => [
-      formatHandle(row.username),
+      formatWhatsappDisplay(row.username),
       formatDisplayName(row.fullName),
       row.profileUrl,
       row.accountType,
-      row.associatedPrimary ? formatHandle(row.associatedPrimary) : "—",
+      row.associatedPrimary ? formatWhatsappDisplay(row.associatedPrimary) : "—",
       row.submissionId,
     ]),
   );

@@ -22,21 +22,10 @@ export function InvitationDocument({
   headingRef,
 }: InvitationDocumentProps) {
   const time = timeLabel.trim();
+  const mapsUrl = eventConfig.mapsUrl.trim();
 
   return (
     <article className="invitation invitation-scroll">
-      <ScrollReveal className="society-mark">
-        <header>
-          <Image
-            src={eventConfig.societyPapersSrc}
-            alt="Lady Whistledown's Society Papers"
-            width={722}
-            height={377}
-            priority
-          />
-        </header>
-      </ScrollReveal>
-
       <ScrollReveal className="panel message announcement" delayMs={60}>
         <p className="announce-lead">{eventConfig.announcement.lead}</p>
         <h1 ref={headingRef} tabIndex={-1}>
@@ -82,8 +71,8 @@ export function InvitationDocument({
               </div>
             ) : null}
             <div>
-              <dt>Venue</dt>
-              <dd>{eventConfig.venue}</dd>
+              <dt>Location</dt>
+              <dd>{eventConfig.locationNote}</dd>
             </div>
           </dl>
         </section>
@@ -101,25 +90,29 @@ export function InvitationDocument({
       <ScrollReveal className="panel location" delayMs={40}>
         <section aria-labelledby="place-heading">
           <h2 id="place-heading" className="eyebrow">
-            The Place
+            Location
           </h2>
-          <p className="venue-name">{eventConfig.venue}</p>
-          <a className="ghost-button" href={eventConfig.mapsUrl} target="_blank" rel="noopener noreferrer">
-            Get Directions
-          </a>
+          <p className="venue-name">{eventConfig.locationNote}</p>
+          {mapsUrl ? (
+            <a className="ghost-button" href={mapsUrl} target="_blank" rel="noopener noreferrer">
+              Get Directions
+            </a>
+          ) : null}
         </section>
       </ScrollReveal>
 
       <ScrollReveal className="panel charge">
-        <section aria-label="Minimum charge">
-          <p className="charge-line">{eventConfig.minimumChargeLabel}</p>
+        <section aria-label="Set menu">
+          <p className="charge-line">{eventConfig.setMenuLabel}</p>
         </section>
       </ScrollReveal>
 
       <ScrollReveal className="panel rsvp" delayMs={60}>
         <section aria-labelledby="rsvp-heading">
           <h2 id="rsvp-heading">Kindly Reply</h2>
-          <p className="rsvp-intro">Tell us you will be there. One reply confirms you, and one guest if you are bringing someone.</p>
+          <p className="rsvp-intro">
+            أرسل لنا اسمك ورقم الواتساب. اختر فرد واحد أو فردين فقط — ولو فردين، بيانات الشخص التاني مطلوبة.
+          </p>
           <RsvpForm dateFull={dateFull} />
         </section>
       </ScrollReveal>

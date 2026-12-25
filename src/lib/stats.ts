@@ -1,4 +1,4 @@
-import type { GuestStats, InstagramAccountRecord, RsvpRecord } from "../types/rsvp";
+import type { ContactAccountRecord, GuestStats, RsvpRecord } from "../types/rsvp";
 
 export function summarize(rsvps: RsvpRecord[]): GuestStats {
   return {
@@ -9,14 +9,14 @@ export function summarize(rsvps: RsvpRecord[]): GuestStats {
   };
 }
 
-export function accountsMatchRsvps(rsvps: RsvpRecord[], accounts: InstagramAccountRecord[]) {
+export function accountsMatchRsvps(rsvps: RsvpRecord[], accounts: ContactAccountRecord[]) {
   const expected: string[] = [];
 
   for (const rsvp of rsvps) {
-    expected.push(`${rsvp.id}|Primary|${rsvp.primaryInstagram}|${rsvp.primaryName}|`);
-    if (rsvp.hasPlusOne && rsvp.guestInstagram) {
+    expected.push(`${rsvp.id}|Primary|${rsvp.primaryWhatsapp}|${rsvp.primaryName}|`);
+    if (rsvp.hasPlusOne && rsvp.guestWhatsapp) {
       expected.push(
-        `${rsvp.id}|Additional Guest|${rsvp.guestInstagram}|${rsvp.guestName ?? ""}|${rsvp.primaryInstagram}`,
+        `${rsvp.id}|Additional Guest|${rsvp.guestWhatsapp}|${rsvp.guestName ?? ""}|${rsvp.primaryWhatsapp}`,
       );
     }
   }

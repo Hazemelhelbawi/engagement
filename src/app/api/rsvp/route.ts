@@ -41,7 +41,7 @@ export async function POST(request: Request) {
   const parsed = validateRsvpInput(body);
   if (!parsed.ok) return jsonError(parsed.error, statusForError(parsed.error));
 
-  const nameLimit = rateLimit(`rsvp:name:${parsed.value.primaryInstagram}`, 6, 60 * 60 * 1000);
+  const nameLimit = rateLimit(`rsvp:name:${parsed.value.primaryWhatsapp}`, 6, 60 * 60 * 1000);
   if (!nameLimit.ok) {
     return jsonError("rate_limited", 429, { "Retry-After": String(nameLimit.retryAfterSeconds) });
   }

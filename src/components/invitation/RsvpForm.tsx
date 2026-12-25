@@ -2,40 +2,21 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { eventConfig } from "@/config/event";
-import { formatDisplayName, formatHandle, instagramProfileUrl } from "@/lib/instagram";
+import { formatDisplayName } from "@/lib/instagram";
 import { messageFor } from "@/lib/messages";
+import { formatWhatsappDisplay } from "@/lib/whatsapp";
 import type { RsvpRecord } from "@/types/rsvp";
 
-const SUCCESS_KEY = "am-engagement-rsvp-v1";
-const IDEMPOTENCY_KEY = "am-engagement-idempotency-v1";
+const SUCCESS_KEY = "mg-engagement-rsvp-v1";
+const IDEMPOTENCY_KEY = "mg-engagement-idempotency-v1";
 
 function readStoredReply(): RsvpRecord | null {
   try {
     const raw = sessionStorage.getItem(SUCCESS_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<RsvpRecord>;
-    if (typeof parsed.primaryInstagram !== "string" || typeof parsed.totalAttendees !== "number") return null;
-    const primaryInstagram = parsed.primaryInstagram;
-    return {
-      id: typeof parsed.id === "string" ? parsed.id : "",
-      primaryName: typeof parsed.primaryName === "string" ? parsed.primaryName : "",
-      primaryInstagram,
-      primaryInstagramUrl:
-        typeof parsed.primaryInstagramUrl === "string"
-          ? parsed.primaryInstagramUrl
-          : instagramProfileUrl(primaryInstagram),
-      guestName: typeof parsed.guestName === "string" ? parsed.guestName : null,
-      guestInstagram: typeof parsed.guestInstagram === "string" ? parsed.guestInstagram : null,
-      guestInstagramUrl:
-        typeof parsed.guestInstagramUrl === "string"
-          ? parsed.guestInstagramUrl
-          : parsed.guestInstagram
-            ? instagramProfileUrl(parsed.guestInstagram)
-            : null,
-      hasPlusOne: parsed.hasPlusOne === true,
-      totalAttendees: parsed.totalAttendees,
-      submittedAt: typeof parsed.submittedAt === "string" ? parsed.submittedAt : "",
-    };
+    if (typeof parsed.primaryWhatsapp !== "string" || typeof parsed.totalAttendees !== "number") return null;
+    return parsed as RsvpRecord;
   } catch {
     return null;
   }
@@ -53,10 +34,10 @@ export function RsvpForm({ dateFull }: { dateFull: string }) {
   const [ready, setReady] = useState(false);
   const [saved, setSaved] = useState<RsvpRecord | null>(null);
   const [primaryName, setPrimaryName] = useState("");
-  const [primaryLink, setPrimaryLink] = useState("");
+  const [primaryWhatsapp, setPrimaryWhatsapp] = useState("");
   const [guestName, setGuestName] = useState("");
-  const [guestLink, setGuestLink] = useState("");
-  const [plusOne, setPlusOne] = useState<"yes" | "no" | null>(null);
+  const [guestWhatsapp, setGuestWhatsapp] = useState("");
+  const [partySize, setPartySize] = useState<"1" | "2" | null>(null);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
@@ -70,23 +51,24 @@ export function RsvpForm({ dateFull }: { dateFull: string }) {
     if (submitting) return;
     setError("");
 
-    if (plusOne === null) {
-      setError("Let us know if you are bringing someone with you.");
+    if (partySize === null) {
+      setError("اختر فرد واحد أو فردين.");
       return;
     }
 
     setSubmitting(true);
     try {
+      const hasPlusOne = partySize === "2";
       const response = await fetch("/api/rsvp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           idempotencyKey: ensureIdempotencyKey(),
           primaryName,
-          primaryInstagram: primaryLink,
-          hasPlusOne: plusOne === "yes",
-          guestName: plusOne === "yes" ? guestName.trim() || null : null,
-          guestInstagram: plusOne === "yes" ? guestLink.trim() || null : null,
+          primaryWhatsapp,
+          hasPlusOne,
+          guestName: hasPlusOne ? guestName.trim() : null,
+          guestWhatsapp: hasPlusOne ? guestWhatsapp.trim() : null,
         }),
       });
       const body = (await response.json().catch(() => null)) as { ok?: boolean; error?: string; submission?: RsvpRecord } | null;
@@ -116,30 +98,28 @@ export function RsvpForm({ dateFull }: { dateFull: string }) {
         <p className="eyebrow">Attendance confirmed</p>
         <h3>We will be saving {saved.totalAttendees === 1 ? "your place" : "your places"}.</h3>
         <p className="success-name">{formatDisplayName(saved.primaryName)}</p>
-        <p className="success-handle">{formatHandle(saved.primaryInstagram)}</p>
-        <p className="success-link">
-          <a href={saved.primaryInstagramUrl} target="_blank" rel="noopener noreferrer">
-            {saved.primaryInstagramUrl}
-          </a>
-        </p>
-        {saved.hasPlusOne ? (
-          saved.guestInstagram ? (
-            <>
-              <p className="success-guest">with {formatDisplayName(saved.guestName)}</p>
-              <p className="success-handle">{formatHandle(saved.guestInstagram)}</p>
-              {saved.guestInstagramUrl ? (
-                <p className="success-link">
-                  <a href={saved.guestInstagramUrl} target="_blank" rel="noopener noreferrer">
-                    {saved.guestInstagramUrl}
-                  </a>
-                </p>
-              ) : null}
-            </>
-          ) : (
-            <p className="success-guest">With one guest</p>
-          )
+        <p className="success-handle">{formatWhatsappDisplay(saved.primaryWhatsapp)}</p>
+        {saved.primaryWhatsappUrl ? (
+          <p className="success-link">
+            <a href={saved.primaryWhatsappUrl} target="_blank" rel="noopener noreferrer">
+              WhatsApp
+            </a>
+          </p>
+        ) : null}
+        {saved.hasPlusOne && saved.guestWhatsapp ? (
+          <>
+            <p className="success-guest">with {formatDisplayName(saved.guestName)}</p>
+            <p className="success-handle">{formatWhatsappDisplay(saved.guestWhatsapp)}</p>
+            {saved.guestWhatsappUrl ? (
+              <p className="success-link">
+                <a href={saved.guestWhatsappUrl} target="_blank" rel="noopener noreferrer">
+                  WhatsApp
+                </a>
+              </p>
+            ) : null}
+          </>
         ) : (
-          <p className="success-guest">Just you</p>
+          <p className="success-guest">{saved.totalAttendees === 1 ? "فرد واحد" : "فردين"}</p>
         )}
         <p className="success-count">
           {saved.totalAttendees} {saved.totalAttendees === 1 ? "person" : "people"} from this reply
@@ -147,18 +127,18 @@ export function RsvpForm({ dateFull }: { dateFull: string }) {
         <p className="success-when">
           {dateFull}
           <br />
-          {eventConfig.venue}
+          {eventConfig.locationNote}
         </p>
       </div>
     );
   }
 
-  const seats = plusOne === "yes" ? 2 : plusOne === "no" ? 1 : null;
+  const seats = partySize === "2" ? 2 : partySize === "1" ? 1 : null;
 
   return (
     <form className="rsvp-form" onSubmit={onSubmit} noValidate>
       <div className="field">
-        <label htmlFor="primary-name">Your full name</label>
+        <label htmlFor="primary-name">الاسم / Full name</label>
         <input
           id="primary-name"
           name="primaryName"
@@ -172,56 +152,54 @@ export function RsvpForm({ dateFull }: { dateFull: string }) {
       </div>
 
       <div className="field">
-        <label htmlFor="primary-instagram">Your Instagram profile link</label>
+        <label htmlFor="primary-whatsapp">رقم الواتساب / WhatsApp number</label>
         <input
-          id="primary-instagram"
-          name="primaryInstagram"
-          type="url"
-          inputMode="url"
-          placeholder="https://www.instagram.com/username"
-          autoCapitalize="none"
-          autoCorrect="off"
-          spellCheck={false}
-          maxLength={200}
-          value={primaryLink}
-          onChange={(event) => setPrimaryLink(event.target.value)}
-          aria-invalid={Boolean(error) && !primaryLink.trim()}
+          id="primary-whatsapp"
+          name="primaryWhatsapp"
+          type="tel"
+          inputMode="tel"
+          placeholder="+971501234567"
+          autoComplete="tel"
+          maxLength={20}
+          value={primaryWhatsapp}
+          onChange={(event) => setPrimaryWhatsapp(event.target.value)}
+          aria-invalid={Boolean(error) && !primaryWhatsapp.trim()}
           required
         />
-        <p className="field-hint">Paste the full link from the Instagram app or browser — the account this invitation was sent to.</p>
+        <p className="field-hint">Include country code (for example +971 for UAE).</p>
       </div>
 
       <fieldset className="plus-one">
-        <legend>Are you bringing someone with you?</legend>
+        <legend>فرد واحد أو فردين؟</legend>
         <div className="choices">
-          <label className={plusOne === "yes" ? "choice is-selected" : "choice"}>
+          <label className={partySize === "1" ? "choice is-selected" : "choice"}>
             <input
               type="radio"
-              name="plusOne"
-              value="yes"
-              checked={plusOne === "yes"}
-              onChange={() => setPlusOne("yes")}
+              name="partySize"
+              value="1"
+              checked={partySize === "1"}
+              onChange={() => setPartySize("1")}
             />
-            Yes
+            فرد واحد
           </label>
-          <label className={plusOne === "no" ? "choice is-selected" : "choice"}>
+          <label className={partySize === "2" ? "choice is-selected" : "choice"}>
             <input
               type="radio"
-              name="plusOne"
-              value="no"
-              checked={plusOne === "no"}
-              onChange={() => setPlusOne("no")}
+              name="partySize"
+              value="2"
+              checked={partySize === "2"}
+              onChange={() => setPartySize("2")}
             />
-            No
+            فردين
           </label>
         </div>
       </fieldset>
 
-      {plusOne === "yes" ? (
+      {partySize === "2" ? (
         <div className="guest-fields">
-          <p className="field-hint plus-one-note">You are reserving a place for yourself and one guest. Their details below are optional.</p>
+          <p className="field-hint plus-one-note">Second guest — name and WhatsApp are required.</p>
           <div className="field guest-field">
-            <label htmlFor="guest-name">Guest&apos;s full name (optional)</label>
+            <label htmlFor="guest-name">الاسم / Full name (guest)</label>
             <input
               id="guest-name"
               name="guestName"
@@ -230,22 +208,22 @@ export function RsvpForm({ dateFull }: { dateFull: string }) {
               maxLength={80}
               value={guestName}
               onChange={(event) => setGuestName(event.target.value)}
+              required
             />
           </div>
           <div className="field guest-field">
-            <label htmlFor="guest-instagram">Guest&apos;s Instagram profile link (optional)</label>
+            <label htmlFor="guest-whatsapp">رقم الواتساب / WhatsApp (guest)</label>
             <input
-              id="guest-instagram"
-              name="guestInstagram"
-              type="url"
-              inputMode="url"
-              placeholder="https://www.instagram.com/guest_username"
-              autoCapitalize="none"
-              autoCorrect="off"
-              spellCheck={false}
-              maxLength={200}
-              value={guestLink}
-              onChange={(event) => setGuestLink(event.target.value)}
+              id="guest-whatsapp"
+              name="guestWhatsapp"
+              type="tel"
+              inputMode="tel"
+              placeholder="+971501234567"
+              autoComplete="tel"
+              maxLength={20}
+              value={guestWhatsapp}
+              onChange={(event) => setGuestWhatsapp(event.target.value)}
+              required
             />
           </div>
         </div>

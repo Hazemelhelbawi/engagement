@@ -1,5 +1,5 @@
 /**
- * Ahmed & Manel engagement guest list.
+ * Moustafa & Ghada engagement guest list.
  *
  * Bind this script to the organizer's private spreadsheet
  * (Extensions → Apps Script). Deploy it as a web app that runs as the
@@ -231,30 +231,30 @@ function writeSubmission_(body, sheets, markMutated) {
   appendRow_(sheets.rsvp, [
     id,
     parsed.primaryName,
-    "@" + parsed.primary,
-    instagramUrl_(parsed.primary),
+    "+" + parsed.primary,
+    whatsappUrl_(parsed.primary),
     parsed.guestName || "",
-    parsed.guest ? "@" + parsed.guest : "",
-    parsed.guest ? instagramUrl_(parsed.guest) : "",
+    parsed.guest ? "+" + parsed.guest : "",
+    parsed.guest ? whatsappUrl_(parsed.guest) : "",
     parsed.hasPlusOne ? "Yes" : "No",
     parsed.total,
     stamp,
   ]);
   appendRow_(sheets.accounts, [
-    "@" + parsed.primary,
+    "+" + parsed.primary,
     parsed.primaryName,
-    instagramUrl_(parsed.primary),
+    whatsappUrl_(parsed.primary),
     "Primary",
     "",
     id,
   ]);
   if (parsed.hasPlusOne && parsed.guest) {
     appendRow_(sheets.accounts, [
-      "@" + parsed.guest,
+      "+" + parsed.guest,
       parsed.guestName || "",
-      instagramUrl_(parsed.guest),
+      whatsappUrl_(parsed.guest),
       "Additional Guest",
-      "@" + parsed.primary,
+      "+" + parsed.primary,
       id,
     ]);
   }
@@ -265,10 +265,10 @@ function writeSubmission_(body, sheets, markMutated) {
       id: id,
       primaryName: parsed.primaryName,
       primaryInstagram: parsed.primary,
-      primaryInstagramUrl: instagramUrl_(parsed.primary),
+      primaryInstagramUrl: whatsappUrl_(parsed.primary),
       guestName: parsed.guestName,
       guestInstagram: parsed.guest,
-      guestInstagramUrl: parsed.guest ? instagramUrl_(parsed.guest) : null,
+      guestInstagramUrl: parsed.guest ? whatsappUrl_(parsed.guest) : null,
       hasPlusOne: parsed.hasPlusOne,
       totalAttendees: parsed.total,
       submittedAt: stamp,
@@ -280,8 +280,8 @@ function validateSubmission_(body) {
   if (!body || typeof body.hasPlusOne !== "boolean") fail_("invalid_body");
   var primaryName = normalizeName_(body.primaryName);
   if (!primaryName) fail_("invalid_name");
-  var primary = normalizeInstagram_(body.primaryInstagram);
-  if (!primary) fail_("invalid_instagram");
+  var primary = normalizeWhatsapp_(body.primaryInstagram);
+  if (!primary) fail_("invalid_whatsapp");
 
   if (!body.hasPlusOne) {
     return {
@@ -294,17 +294,11 @@ function validateSubmission_(body) {
     };
   }
 
-  var guestName = null;
-  if (body.guestName != null && String(body.guestName).trim() !== "") {
-    guestName = normalizeName_(body.guestName);
-    if (!guestName) fail_("invalid_name");
-  }
-  var guest = null;
-  if (body.guestInstagram != null && String(body.guestInstagram).trim() !== "") {
-    guest = normalizeInstagram_(body.guestInstagram);
-    if (!guest) fail_("invalid_instagram");
-    if (guest === primary) fail_("guest_same_as_primary");
-  }
+  var guestName = normalizeName_(body.guestName);
+  if (!guestName) fail_("guest_required");
+  var guest = normalizeWhatsapp_(body.guestInstagram);
+  if (!guest) fail_("guest_required");
+  if (guest === primary) fail_("guest_same_as_primary");
   return {
     primaryName: primaryName,
     primary: primary,
@@ -332,16 +326,16 @@ function readRsvps_(sheet) {
   return readBody_(sheet).map(function (row) {
     var id = clean_(row[RSVP_ID]);
     if (!id) return null;
-    var primary = normalizeInstagram_(row[RSVP_PRIMARY]);
+    var primary = normalizeWhatsapp_(row[RSVP_PRIMARY]);
     if (!primary) return null;
     var primaryName = clean_(row[RSVP_PRIMARY_NAME]);
-    var guest = clean_(row[RSVP_GUEST]) ? normalizeInstagram_(row[RSVP_GUEST]) : null;
+    var guest = clean_(row[RSVP_GUEST]) ? normalizeWhatsapp_(row[RSVP_GUEST]) : null;
     var guestName = clean_(row[RSVP_GUEST_NAME]) || null;
     var hasPlusOne = clean_(row[RSVP_PLUS]).toLowerCase() === "yes";
     var total = Number(row[RSVP_TOTAL]);
     if (total !== 1 && total !== 2) total = hasPlusOne ? 2 : 1;
-    var primaryLink = clean_(row[RSVP_PRIMARY_LINK]) || instagramUrl_(primary);
-    var guestLink = guest ? clean_(row[RSVP_GUEST_LINK]) || instagramUrl_(guest) : null;
+    var primaryLink = clean_(row[RSVP_PRIMARY_LINK]) || whatsappUrl_(primary);
+    var guestLink = guest ? clean_(row[RSVP_GUEST_LINK]) || whatsappUrl_(guest) : null;
     return {
       id: id,
       primaryName: primaryName,
@@ -359,19 +353,19 @@ function readRsvps_(sheet) {
 
 function readAccounts_(sheet) {
   return readBody_(sheet).map(function (row) {
-    var username = normalizeInstagram_(row[ACCOUNT_USER]);
+    var username = normalizeWhatsapp_(row[ACCOUNT_USER]);
     var submissionId = clean_(row[ACCOUNT_SUBMISSION]);
     var accountType = clean_(row[ACCOUNT_TYPE]);
     if (!username || !submissionId || !accountType) return null;
     var associated = clean_(row[ACCOUNT_PRIMARY]);
     var fullName = clean_(row[ACCOUNT_NAME]);
-    var profileUrl = clean_(row[ACCOUNT_URL]) || instagramUrl_(username);
+    var profileUrl = clean_(row[ACCOUNT_URL]) || whatsappUrl_(username);
     return {
       username: username,
       fullName: fullName,
       profileUrl: profileUrl,
       accountType: accountType,
-      associatedPrimary: associated ? normalizeInstagram_(associated) : null,
+      associatedPrimary: associated ? normalizeWhatsapp_(associated) : null,
       submissionId: submissionId,
     };
   }).filter(Boolean);
@@ -579,19 +573,19 @@ function realignMisalignedRsvpRow_(values, headers, rowIndex, totalIdx, plusIdx)
 
   var maybePlus = clean_(row[3]).toLowerCase();
   var maybeTotal = Number(row[4]);
-  var primary = normalizeInstagram_(row[1]);
+  var primary = normalizeWhatsapp_(row[1]);
   if (!primary) return false;
   if (maybePlus !== "yes" && maybePlus !== "no") return false;
   if (!(maybeTotal === 1 || maybeTotal === 2)) return false;
 
-  var guest = clean_(row[2]) ? normalizeInstagram_(row[2]) : null;
+  var guest = clean_(row[2]) ? normalizeWhatsapp_(row[2]) : null;
   var hasPlus = maybePlus === "yes";
   row[RSVP_PRIMARY_NAME] = clean_(row[RSVP_PRIMARY_NAME]) || "";
   row[RSVP_PRIMARY] = "@" + primary;
-  row[RSVP_PRIMARY_LINK] = instagramUrl_(primary);
+  row[RSVP_PRIMARY_LINK] = whatsappUrl_(primary);
   row[RSVP_GUEST_NAME] = hasPlus && guest ? "" : "";
   row[RSVP_GUEST] = hasPlus && guest ? "@" + guest : "";
-  row[RSVP_GUEST_LINK] = hasPlus && guest ? instagramUrl_(guest) : "";
+  row[RSVP_GUEST_LINK] = hasPlus && guest ? whatsappUrl_(guest) : "";
   row[RSVP_PLUS] = hasPlus ? "Yes" : "No";
   row[RSVP_TOTAL] = hasPlus ? maybeTotal : maybeTotal === 2 ? 2 : 1;
   if (!clean_(row[RSVP_DATE]) && row[5]) row[RSVP_DATE] = row[5];
@@ -657,17 +651,17 @@ function migrateRsvpSheet_(sheet) {
   var newRows = [RSVP_HEADERS];
   for (var i = 1; i < values.length; i++) {
     var row = values[i];
-    var primary = normalizeInstagram_(row[1]);
+    var primary = normalizeWhatsapp_(row[1]);
     var guestRaw = clean_(row[2]);
-    var guest = guestRaw ? normalizeInstagram_(row[2]) : null;
+    var guest = guestRaw ? normalizeWhatsapp_(row[2]) : null;
     newRows.push([
       clean_(row[0]),
       "",
       primary ? "@" + primary : clean_(row[1]),
-      primary ? instagramUrl_(primary) : "",
+      primary ? whatsappUrl_(primary) : "",
       "",
       guest ? "@" + guest : guestRaw,
-      guest ? instagramUrl_(guest) : "",
+      guest ? whatsappUrl_(guest) : "",
       clean_(row[3]),
       clean_(row[4]),
       row[5],
@@ -685,11 +679,11 @@ function migrateAccountSheet_(sheet) {
   var newRows = [ACCOUNT_HEADERS];
   for (var i = 1; i < values.length; i++) {
     var row = values[i];
-    var username = normalizeInstagram_(row[0]);
+    var username = normalizeWhatsapp_(row[0]);
     newRows.push([
       username ? "@" + username : clean_(row[0]),
       "",
-      username ? instagramUrl_(username) : "",
+      username ? whatsappUrl_(username) : "",
       clean_(row[1]),
       clean_(row[2]),
       clean_(row[3]),
@@ -702,8 +696,8 @@ function migrateAccountSheet_(sheet) {
   sheet.getRange(1, 1, sheet.getMaxRows(), ACCOUNT_HEADERS.length).setNumberFormat("@");
 }
 
-function instagramUrl_(username) {
-  return "https://www.instagram.com/" + username + "/";
+function whatsappUrl_(digits) {
+  return "https://wa.me/" + digits;
 }
 
 function normalizeName_(input) {
@@ -771,37 +765,16 @@ function readBody_(sheet) {
   });
 }
 
-function normalizeInstagram_(input) {
+function normalizeWhatsapp_(input) {
   var raw = clean_(input);
   if (!raw) return null;
-  var trimmed = raw.toLowerCase();
-  var username = null;
-  var blocked = {
-    p: true,
-    reel: true,
-    reels: true,
-    stories: true,
-    explore: true,
-    tv: true,
-    accounts: true,
-    direct: true,
-    about: true,
-  };
-
-  if (trimmed.indexOf("instagram.com") !== -1) {
-    var match = trimmed.match(/(?:https?:\/\/)?(?:www\.|m\.)?instagram\.com\/([a-z0-9._]{1,30})\/?/i);
-    if (!match) return null;
-    username = String(match[1]).toLowerCase();
-    if (blocked[username]) return null;
-  } else {
-    if (/\s/.test(trimmed)) return null;
-    username = trimmed.replace(/^@+/, "");
+  if (raw.toLowerCase().indexOf("wa.me/") !== -1) {
+    var link = raw.match(/wa\.me\/(\d+)/i);
+    if (link) raw = link[1];
   }
-
-  if (!/^[a-z0-9._]{1,30}$/.test(username)) return null;
-  if (username.charAt(0) === "." || username.charAt(username.length - 1) === ".") return null;
-  if (username.indexOf("..") !== -1) return null;
-  return username;
+  var digits = raw.replace(/[^\d]/g, "");
+  if (digits.length < 8 || digits.length > 15) return null;
+  return digits;
 }
 
 function stringifyDate_(value) {

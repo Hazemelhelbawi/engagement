@@ -12,7 +12,7 @@ type InvitationExperienceProps = {
   weekday: string;
 };
 
-const OPENING_FALLBACK_MS = 7000;
+const OPENING_FALLBACK_MS = 3500;
 
 export function InvitationExperience({ timeLabel, dateFull, dateShort, weekday }: InvitationExperienceProps) {
   const [phase, setPhase] = useState<"closed" | "opening" | "open">("closed");

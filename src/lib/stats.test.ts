@@ -1,16 +1,16 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { accountsMatchRsvps, summarize } from "./stats.ts";
-import type { InstagramAccountRecord, RsvpRecord } from "../types/rsvp.ts";
+import type { ContactAccountRecord, RsvpRecord } from "../types/rsvp.ts";
 
 const alone: RsvpRecord = {
   id: "RSVP-0000000001",
-  primaryName: "Manel",
-  primaryInstagram: "manel123",
-  primaryInstagramUrl: "https://www.instagram.com/manel123/",
+  primaryName: "Ghada",
+  primaryWhatsapp: "971509998877",
+  primaryWhatsappUrl: "https://wa.me/971509998877",
   guestName: null,
-  guestInstagram: null,
-  guestInstagramUrl: null,
+  guestWhatsapp: null,
+  guestWhatsappUrl: null,
   hasPlusOne: false,
   totalAttendees: 1,
   submittedAt: "2027-01-21 10:00",
@@ -18,12 +18,12 @@ const alone: RsvpRecord = {
 
 const pair: RsvpRecord = {
   id: "RSVP-0000000002",
-  primaryName: "Ahmed",
-  primaryInstagram: "ahmed123",
-  primaryInstagramUrl: "https://www.instagram.com/ahmed123/",
-  guestName: "Mohamed",
-  guestInstagram: "mohamed456",
-  guestInstagramUrl: "https://www.instagram.com/mohamed456/",
+  primaryName: "Moustafa",
+  primaryWhatsapp: "971501234567",
+  primaryWhatsappUrl: "https://wa.me/971501234567",
+  guestName: "Guest One",
+  guestWhatsapp: "971509876543",
+  guestWhatsappUrl: "https://wa.me/971509876543",
   hasPlusOne: true,
   totalAttendees: 2,
   submittedAt: "2027-01-20 18:04",
@@ -42,27 +42,27 @@ describe("summarize", () => {
 
 describe("accountsMatchRsvps", () => {
   it("matches a primary row and a separate guest row", () => {
-    const accounts: InstagramAccountRecord[] = [
+    const accounts: ContactAccountRecord[] = [
       {
-        username: "ahmed123",
-        fullName: "Ahmed",
-        profileUrl: "https://www.instagram.com/ahmed123/",
+        username: "971501234567",
+        fullName: "Moustafa",
+        profileUrl: "https://wa.me/971501234567",
         accountType: "Primary",
         associatedPrimary: null,
         submissionId: pair.id,
       },
       {
-        username: "mohamed456",
-        fullName: "Mohamed",
-        profileUrl: "https://www.instagram.com/mohamed456/",
+        username: "971509876543",
+        fullName: "Guest One",
+        profileUrl: "https://wa.me/971509876543",
         accountType: "Additional Guest",
-        associatedPrimary: "ahmed123",
+        associatedPrimary: "971501234567",
         submissionId: pair.id,
       },
       {
-        username: "manel123",
-        fullName: "Manel",
-        profileUrl: "https://www.instagram.com/manel123/",
+        username: "971509998877",
+        fullName: "Ghada",
+        profileUrl: "https://wa.me/971509998877",
         accountType: "Primary",
         associatedPrimary: null,
         submissionId: alone.id,
@@ -75,9 +75,9 @@ describe("accountsMatchRsvps", () => {
     assert.equal(
       accountsMatchRsvps([pair], [
         {
-          username: "ahmed123",
-          fullName: "Ahmed",
-          profileUrl: "https://www.instagram.com/ahmed123/",
+          username: "971501234567",
+          fullName: "Moustafa",
+          profileUrl: "https://wa.me/971501234567",
           accountType: "Primary",
           associatedPrimary: null,
           submissionId: pair.id,

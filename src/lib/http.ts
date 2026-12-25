@@ -19,6 +19,7 @@ const PUBLIC_ERRORS = new Set([
   "duplicate_guest",
   "invalid_name",
   "invalid_instagram",
+  "invalid_whatsapp",
   "guest_required",
   "guest_same_as_primary",
   "invalid_body",
@@ -55,6 +56,7 @@ export function statusForError(code: string) {
     case "invalid_body":
     case "invalid_name":
     case "invalid_instagram":
+    case "invalid_whatsapp":
     case "guest_required":
     case "guest_same_as_primary":
       return 400;

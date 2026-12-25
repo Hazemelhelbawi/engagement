@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Italiana, Jost, Parisienne } from "next/font/google";
-import { eventConfig } from "@/config/event";
+import { eventConfig, formatEventDate } from "@/config/event";
 import "./globals.css";
 
 function metadataBaseUrl(): URL {
@@ -15,7 +15,9 @@ function metadataBaseUrl(): URL {
   return new URL("http://localhost:3000/");
 }
 
-const ogImageAlt = `${eventConfig.couple.first} & ${eventConfig.couple.second} — ${eventConfig.eventType}`;
+const coupleLabel = `${eventConfig.couple.first} & ${eventConfig.couple.second}`;
+const ogImageAlt = `${coupleLabel} — ${eventConfig.eventType}`;
+const { full: dateFull } = formatEventDate();
 
 const display = Italiana({
   subsets: ["latin"],
@@ -41,15 +43,14 @@ const script = Parisienne({
 export const metadata: Metadata = {
   metadataBase: metadataBaseUrl(),
   title: {
-    default: "Ahmed & Manel · Engagement Celebration",
-    template: "%s · Ahmed & Manel",
+    default: `${coupleLabel} · ${eventConfig.eventType}`,
+    template: `%s · ${coupleLabel}`,
   },
-  description:
-    "You are invited to the engagement celebration of Ahmed and Manel on February 4, 2027 at Pipe & Vibe.",
-  applicationName: "Ahmed & Manel",
+  description: `You are invited to celebrate the engagement of Moustafa and Ghada on ${dateFull}.`,
+  applicationName: coupleLabel,
   openGraph: {
-    title: "Ahmed & Manel · Engagement Celebration",
-    description: "February 4, 2027 · Pipe & Vibe",
+    title: `${coupleLabel} · ${eventConfig.eventType}`,
+    description: dateFull,
     type: "website",
     images: [
       {
@@ -60,14 +61,14 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Ahmed & Manel · Engagement Celebration",
-    description: "February 4, 2027 · Pipe & Vibe",
+    title: `${coupleLabel} · ${eventConfig.eventType}`,
+    description: dateFull,
     images: [eventConfig.invitationArtSrc],
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#F3EBE2",
+  themeColor: "#FFF0F5",
   width: "device-width",
   initialScale: 1,
   colorScheme: "light",

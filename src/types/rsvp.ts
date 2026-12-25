@@ -1,17 +1,17 @@
 export type RsvpRecord = {
   id: string;
   primaryName: string;
-  primaryInstagram: string;
-  primaryInstagramUrl: string;
+  primaryWhatsapp: string;
+  primaryWhatsappUrl: string | null;
   guestName: string | null;
-  guestInstagram: string | null;
-  guestInstagramUrl: string | null;
+  guestWhatsapp: string | null;
+  guestWhatsappUrl: string | null;
   hasPlusOne: boolean;
   totalAttendees: number;
   submittedAt: string;
 };
 
-export type InstagramAccountRecord = {
+export type ContactAccountRecord = {
   username: string;
   fullName: string;
   profileUrl: string;
@@ -22,15 +22,15 @@ export type InstagramAccountRecord = {
 
 export type RsvpInput = {
   primaryName: string;
-  primaryInstagram: string;
+  primaryWhatsapp: string;
   hasPlusOne: boolean;
   guestName: string | null;
-  guestInstagram: string | null;
+  guestWhatsapp: string | null;
 };
 
 export type GuestBook = {
   rsvps: RsvpRecord[];
-  accounts: InstagramAccountRecord[];
+  accounts: ContactAccountRecord[];
 };
 
 export type GuestStats = {
