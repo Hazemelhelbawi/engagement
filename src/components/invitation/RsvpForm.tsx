@@ -35,9 +35,6 @@ export function RsvpForm({ dateFull }: { dateFull: string }) {
   const [saved, setSaved] = useState<RsvpRecord | null>(null);
   const [primaryName, setPrimaryName] = useState("");
   const [primaryWhatsapp, setPrimaryWhatsapp] = useState("");
-  const [guestName, setGuestName] = useState("");
-  const [guestWhatsapp, setGuestWhatsapp] = useState("");
-  const [partySize, setPartySize] = useState<"1" | "2" | null>(null);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
@@ -51,14 +48,9 @@ export function RsvpForm({ dateFull }: { dateFull: string }) {
     if (submitting) return;
     setError("");
 
-    if (partySize === null) {
-      setError("Please choose one guest or two.");
-      return;
-    }
-
     setSubmitting(true);
     try {
-      const hasPlusOne = partySize === "2";
+      const hasPlusOne = false;
       const response = await fetch("/api/rsvp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -119,7 +111,7 @@ export function RsvpForm({ dateFull }: { dateFull: string }) {
             ) : null}
           </>
         ) : (
-          <p className="success-guest">{saved.totalAttendees === 1 ? "One guest" : "Two guests"}</p>
+          <p className="success-guest">One guest</p>
         )}
         <p className="success-count">
           {saved.totalAttendees} {saved.totalAttendees === 1 ? "person" : "people"} from this reply
@@ -132,8 +124,6 @@ export function RsvpForm({ dateFull }: { dateFull: string }) {
       </div>
     );
   }
-
-  const seats = partySize === "2" ? 2 : partySize === "1" ? 1 : null;
 
   return (
     <form className="rsvp-form" onSubmit={onSubmit} noValidate>
@@ -169,71 +159,9 @@ export function RsvpForm({ dateFull }: { dateFull: string }) {
         <p className="field-hint">Include country code (for example +971 for UAE).</p>
       </div>
 
-      <fieldset className="plus-one">
-        <legend>How many guests?</legend>
-        <div className="choices">
-          <label className={partySize === "1" ? "choice is-selected" : "choice"}>
-            <input
-              type="radio"
-              name="partySize"
-              value="1"
-              checked={partySize === "1"}
-              onChange={() => setPartySize("1")}
-            />
-            One guest
-          </label>
-          <label className={partySize === "2" ? "choice is-selected" : "choice"}>
-            <input
-              type="radio"
-              name="partySize"
-              value="2"
-              checked={partySize === "2"}
-              onChange={() => setPartySize("2")}
-            />
-            Two guests
-          </label>
-        </div>
-      </fieldset>
-
-      {partySize === "2" ? (
-        <div className="guest-fields">
-          <p className="field-hint plus-one-note">Second guest — name and WhatsApp are required.</p>
-          <div className="field guest-field">
-            <label htmlFor="guest-name">Full name (guest)</label>
-            <input
-              id="guest-name"
-              name="guestName"
-              placeholder="Guest full name"
-              autoComplete="name"
-              maxLength={80}
-              value={guestName}
-              onChange={(event) => setGuestName(event.target.value)}
-              required
-            />
-          </div>
-          <div className="field guest-field">
-            <label htmlFor="guest-whatsapp">WhatsApp (guest)</label>
-            <input
-              id="guest-whatsapp"
-              name="guestWhatsapp"
-              type="tel"
-              inputMode="tel"
-              placeholder="+971501234567"
-              autoComplete="tel"
-              maxLength={20}
-              value={guestWhatsapp}
-              onChange={(event) => setGuestWhatsapp(event.target.value)}
-              required
-            />
-          </div>
-        </div>
-      ) : null}
-
-      {seats ? (
-        <p className="seat-note" aria-live="polite">
-          You are confirming {seats} {seats === 1 ? "person" : "people"}.
-        </p>
-      ) : null}
+      <p className="seat-note" aria-live="polite">
+        You are confirming one guest (yourself).
+      </p>
 
       {error ? (
         <p className="form-error" role="alert">

@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useCallback, useEffect, useRef } from "react";
 import { eventConfig } from "@/config/event";
 import { LilacSeal, SparkRule, SoftGlowField } from "@/components/invitation/Botanicals";
+import { CoupleNamesTitle } from "@/components/invitation/CoupleName";
 
 type OpeningCoverProps = {
   opening: boolean;
@@ -69,11 +70,7 @@ export function OpeningCover({ opening, onOpen, onOpened }: OpeningCoverProps) {
         </header>
 
         <div className="cover-crest">
-          <p className="cover-names">
-            <span>{eventConfig.couple.first}</span>
-            <span className="cover-amp">&</span>
-            <span>{eventConfig.couple.second}</span>
-          </p>
+          <CoupleNamesTitle className="cover-names" layout="inline" />
         </div>
 
         <button type="button" className="seal seal--lilac" onClick={handleOpen} disabled={opening} aria-label="Open invitation">
