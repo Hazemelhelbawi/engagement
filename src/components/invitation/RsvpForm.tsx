@@ -59,8 +59,8 @@ export function RsvpForm({ dateFull }: { dateFull: string }) {
           primaryName,
           primaryWhatsapp,
           hasPlusOne,
-          guestName: hasPlusOne ? guestName.trim() : null,
-          guestWhatsapp: hasPlusOne ? guestWhatsapp.trim() : null,
+          guestName: null,
+          guestWhatsapp: null,
         }),
       });
       const body = (await response.json().catch(() => null)) as { ok?: boolean; error?: string; submission?: RsvpRecord } | null;
