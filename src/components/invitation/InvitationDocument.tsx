@@ -87,7 +87,7 @@ export function InvitationDocument({
         <section aria-labelledby="rsvp-heading">
           <h2 id="rsvp-heading">Kindly Reply</h2>
           <p className="rsvp-intro">
-            Share your name and WhatsApp number to confirm one guest.
+            Share your name and WhatsApp number. Choose one guest or two — if you select two, both names and numbers are required.
           </p>
           <RsvpForm dateFull={dateFull} />
         </section>
